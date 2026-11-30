@@ -16,18 +16,26 @@
         const saved = localStorage.getItem(storageKey);
         if (saved === "light" || saved === "dark") preference = saved;
       } catch {
-        // The dropdown still works for this visit if storage is unavailable.
+        // Theme changes still work for this visit.
       }
 
       function applyTheme() {
-        const theme = preference === "system"
+        root.setAttribute("data-theme", preference === "system"
           ? (deviceTheme.matches ? "dark" : "light")
-          : preference;
-        root.setAttribute("data-theme", theme);
+          : preference);
       }
 
-      // Apply the theme before the page is painted.
       applyTheme();
+
+      function followDevice() {
+        if (preference === "system") applyTheme();
+      }
+
+      if (typeof deviceTheme.addEventListener === "function") {
+        deviceTheme.addEventListener("change", followDevice);
+      } else if (typeof deviceTheme.addListener === "function") {
+        deviceTheme.addListener(followDevice);
+      }
 
       document.addEventListener("DOMContentLoaded", () => {
         const themeSelect = document.getElementById("theme-select");
@@ -38,27 +46,12 @@
           applyTheme();
 
           try {
-            if (preference === "system") {
-              localStorage.removeItem(storageKey);
-            } else {
-              localStorage.setItem(storageKey, preference);
-            }
+            if (preference === "system") localStorage.removeItem(storageKey);
+            else localStorage.setItem(storageKey, preference);
           } catch {
             // The theme has already changed, even if saving fails.
           }
         });
-
-        const followDevice = () => {
-          if (preference === "system") applyTheme();
-        };
-
-        if (typeof deviceTheme.addEventListener === "function") {
-          deviceTheme.addEventListener("change", followDevice);
-        } else if (typeof deviceTheme.addListener === "function") {
-          deviceTheme.addListener(followDevice);
-        }
-
-        followDevice();
       });
     })();
   </script>
@@ -113,8 +106,7 @@
       margin: 0;
       background: var(--paper);
       color: var(--ink);
-      font-family: var(--sans);
-      line-height: 1.5;
+      font: 1rem/1.55 var(--sans);
     }
 
     :focus-visible {
@@ -122,7 +114,6 @@
       outline-offset: 3px;
     }
 
-    /* ---------- Magazine masthead ---------- */
     .masthead {
       background: var(--navy);
       color: #fff;
@@ -130,13 +121,18 @@
     }
 
     .masthead-inner {
-      max-width: 1240px;
+      max-width: 1180px;
       margin-inline: auto;
-      padding: clamp(2.25rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
+      padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.25rem;
     }
 
     .eyebrow {
-      margin: 0 0 .65rem;
+      margin: 0 0 .45rem;
       color: var(--accent-text);
       font-size: .75rem;
       font-weight: 800;
@@ -147,42 +143,31 @@
     .masthead .eyebrow { color: var(--gold); }
 
     .masthead h1 {
-      max-width: 20ch;
       margin: 0;
-      font: 700 clamp(2.25rem, 6vw, 4.75rem)/1.05 var(--serif);
+      font: 700 clamp(2rem, 5vw, 3.9rem)/1.05 var(--serif);
     }
 
-    .masthead .intro {
-      max-width: 48ch;
-      margin: 1rem 0 0;
-      color: #e0e8f2;
-      font-size: clamp(1rem, 2vw, 1.2rem);
-    }
-
-    .theme-controls { margin-top: 1.25rem; }
-
-    .theme-controls label {
-      margin: 0 0 .25rem;
+    .intro {
+      margin: .65rem 0 0;
       color: #e0e8f2;
     }
 
     .masthead :focus-visible { outline-color: var(--gold); }
 
-    /* ---------- Page layout ---------- */
     main {
-      max-width: 1240px;
+      max-width: 1180px;
       margin-inline: auto;
-      padding: clamp(1.25rem, 4vw, 3rem) clamp(1rem, 4vw, 3rem) 3rem;
+      padding: clamp(1rem, 4vw, 3rem);
       display: grid;
-      grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
-      gap: clamp(1.5rem, 4vw, 3rem);
+      grid-template-columns: minmax(0, 1fr) minmax(230px, 290px);
+      gap: clamp(1rem, 3vw, 2rem);
       align-items: start;
     }
 
     h2 {
       margin: 0;
       color: var(--heading);
-      font: 700 clamp(1.65rem, 3vw, 2.15rem)/1.15 var(--serif);
+      font: 700 clamp(1.55rem, 3vw, 2.25rem)/1.15 var(--serif);
     }
 
     .section-note {
@@ -191,23 +176,17 @@
       font-size: .9rem;
     }
 
-    /* ---------- Submission panel and controls ---------- */
-    form {
-      min-width: 0;
-      padding: clamp(1rem, 3vw, 1.5rem);
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-top: 5px solid var(--teal);
-      border-radius: 12px;
-      box-shadow: var(--shadow);
-    }
-
     label {
       display: block;
       margin: .9rem 0 .25rem;
       color: var(--heading);
       font-size: .875rem;
       font-weight: 700;
+    }
+
+    .theme-controls label {
+      margin-top: 0;
+      color: #e0e8f2;
     }
 
     input, select, textarea {
@@ -221,7 +200,6 @@
       font: inherit;
     }
 
-    /* Draw the arrow inside the border and leave space for it. */
     select {
       -webkit-appearance: none;
       appearance: none;
@@ -230,12 +208,6 @@
       background-repeat: no-repeat;
       background-position: right .8rem center;
       background-size: 1rem 1rem;
-    }
-
-    .theme-controls select,
-    .wall-controls select {
-      width: auto;
-      max-width: 100%;
     }
 
     @media (forced-colors: active) {
@@ -253,7 +225,7 @@
     }
 
     button {
-      padding: .6rem 1rem;
+      padding: .55rem .85rem;
       border: 1px solid transparent;
       border-radius: 7px;
       background: var(--teal);
@@ -263,11 +235,151 @@
       cursor: pointer;
     }
 
-    button:not(:disabled):hover { background: var(--teal-dark); }
+    button:not(:disabled):not([aria-disabled="true"]):hover {
+      background: var(--teal-dark);
+      color: #fff;
+    }
 
-    button:disabled {
-      opacity: .65;
-      cursor: wait;
+    button:disabled, button[aria-disabled="true"], select:disabled {
+      opacity: .55;
+      cursor: default;
+    }
+
+    /* The magazine reader */
+    .reader { min-width: 0; }
+
+    .reader-controls {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(9rem, auto);
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+
+    .reader-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+      margin: 1rem 0;
+    }
+
+    .reader-toolbar button, .like {
+      border-color: var(--field-line);
+      background: var(--surface);
+      color: var(--accent-text);
+    }
+
+    .reader-toolbar .surprise {
+      margin-inline-start: auto;
+      border-color: #a9791d;
+      background: var(--gold);
+      color: #2d230e;
+    }
+
+    .page-number {
+      margin: 0;
+      padding: .35rem .15rem;
+      color: var(--muted);
+      font-size: .85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #wall { min-width: 0; }
+
+    .post {
+      min-width: 0;
+      display: grid;
+      justify-items: start;
+      gap: 1rem;
+      padding: clamp(1.15rem, 4vw, 2.6rem);
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--gold);
+      border-radius: 5px 5px 14px 14px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+      overflow-wrap: anywhere;
+    }
+
+    .post .kind {
+      padding: .2rem .65rem;
+      border-radius: 999px;
+      background: var(--mint);
+      color: var(--accent-text);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .09em;
+      text-transform: uppercase;
+    }
+
+    .post h3 {
+      margin: 0;
+      color: var(--heading);
+      font: 700 clamp(1.8rem, 4vw, 3.45rem)/1.06 var(--serif);
+    }
+
+    .post .body {
+      width: 100%;
+      max-width: 62ch;
+      margin: 0;
+      font: 1.1rem/1.65 var(--serif);
+      white-space: pre-wrap;
+    }
+
+    .post img {
+      display: block;
+      width: 100%;
+      max-height: 24rem;
+      object-fit: contain;
+      border-radius: 7px;
+      background: var(--paper);
+    }
+
+    .post a {
+      color: var(--accent-text);
+      font-weight: 700;
+      text-underline-offset: .18em;
+    }
+
+    .post footer {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .65rem;
+      padding-top: .8rem;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .85rem;
+    }
+
+    .like { border-radius: 999px; }
+
+    .empty {
+      margin: 0;
+      padding: 1.5rem;
+      border: 1px dashed var(--field-line);
+      border-radius: 12px;
+      color: var(--muted);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    /* The submission desk opens when someone wants to contribute. */
+    .submission {
+      min-width: 0;
+      padding: 1rem;
+      border: 1px solid var(--line);
+      border-top: 5px solid var(--teal);
+      border-radius: 12px;
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .submission summary {
+      color: var(--heading);
+      font: 700 1.4rem/1.25 var(--serif);
+      cursor: pointer;
     }
 
     form button {
@@ -285,128 +397,35 @@
 
     #status.error { color: var(--error); }
 
-    /* ---------- Gallery and sorting ---------- */
-    .gallery { min-width: 0; }
-
-    .gallery-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: flex-end;
-      gap: 1rem;
-      margin-bottom: 1rem;
-      padding-bottom: 1rem;
-      border-bottom: 2px solid var(--heading);
-    }
-
-    .wall-controls { min-width: 0; max-width: 100%; }
-    .wall-controls label { margin: 0 0 .25rem; }
-
-    #wall {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 235px), 1fr));
-      gap: 1rem;
-    }
-
-    .post {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-      gap: .65rem;
-      padding: 1.15rem;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--surface);
-      box-shadow: var(--shadow);
-      overflow-wrap: anywhere;
-    }
-
-    .post .kind {
-      align-self: flex-start;
-      padding: .2rem .55rem;
-      border-radius: 999px;
-      background: var(--mint);
-      color: var(--accent-text);
-      font-size: .72rem;
-      font-weight: 800;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-    }
-
-    .post h3 {
-      margin: 0;
-      color: var(--heading);
-      font: 700 1.35rem/1.2 var(--serif);
-    }
-
-    .post .body {
-      margin: 0;
-      white-space: pre-wrap;
-    }
-
-    .post img {
-      display: block;
-      width: 100%;
-      max-height: 19rem;
-      object-fit: contain;
-      border-radius: 7px;
-      background: var(--paper);
-    }
-
-    .post a {
-      align-self: flex-start;
-      color: var(--accent-text);
-      font-weight: 700;
-      text-underline-offset: .18em;
-    }
-
-    .post footer {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: .5rem;
-      margin-top: auto;
-      padding-top: .75rem;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: .8rem;
-    }
-
-    .like {
-      min-height: 2.25rem;
-      padding: .25rem .65rem;
-      border: 1px solid var(--teal);
-      border-radius: 999px;
-      background: var(--mint);
-      color: var(--accent-text);
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip-path: inset(50%);
       white-space: nowrap;
-    }
-
-    .like:not(:disabled):hover { color: #fff; }
-
-    .empty {
-      grid-column: 1 / -1;
-      margin: 0;
-      padding: 1.5rem;
-      border: 1px dashed var(--field-line);
-      border-radius: 12px;
-      color: var(--muted);
-      text-align: center;
-      overflow-wrap: anywhere;
     }
 
     @media (max-width: 740px) {
       main { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    @media (max-width: 420px) {
+      .reader-controls { grid-template-columns: minmax(0, 1fr); }
+      .reader-toolbar .surprise { margin-inline-start: 0; }
     }
   </style>
 </head>
 <body>
   <header class="masthead">
     <div class="masthead-inner">
-      <p class="eyebrow">The Class Gallery</p>
-      <h1>Aiden's Class Showcase Wall</h1>
-      <p class="intro">Stories, songs, images and data sites made this semester.</p>
+      <div>
+        <p class="eyebrow">The Class Gallery</p>
+        <h1>Aiden's Class Showcase Wall</h1>
+        <p class="intro">Stories, songs, images and data sites made this semester.</p>
+      </div>
       <div class="theme-controls">
         <label for="theme-select">Theme</label>
         <select id="theme-select">
@@ -419,13 +438,47 @@
   </header>
 
   <main>
-    <form id="post-form" aria-labelledby="submit-heading">
-      <p class="eyebrow">Contribute</p>
-      <h2 id="submit-heading">Add your work</h2>
-      <p class="section-note">Share something you made this semester.</p>
-      <label for="author">First name</label>
-      <input id="author" maxlength="30" required />
-      <label for="kind">What is it?</label>
+    <section class="reader" aria-labelledby="gallery-heading">
+      <p class="eyebrow">The showcase issue</p>
+      <h2 id="gallery-heading">Read the magazine</h2>
+      <p class="section-note">Flip through the issue or jump straight to a project.</p>
+
+      <div class="reader-controls">
+        <div>
+          <label for="project-select">Table of contents</label>
+          <select id="project-select" disabled>
+            <option>Loading projects…</option>
+          </select>
+        </div>
+        <div>
+          <label for="sort-posts">Page order</label>
+          <select id="sort-posts" disabled>
+            <option value="newest" selected>Newest first</option>
+            <option value="most-liked">Most liked</option>
+          </select>
+        </div>
+      </div>
+
+      <nav class="reader-toolbar" aria-label="Magazine pages">
+        <button type="button" id="previous-project" aria-disabled="true">← Previous</button>
+        <button type="button" id="next-project" aria-disabled="true">Next →</button>
+        <p class="page-number" id="page-number">Loading…</p>
+        <button type="button" class="surprise" id="random-project" aria-disabled="true">✦ Surprise me</button>
+      </nav>
+
+      <p id="reader-status" class="visually-hidden" role="status"></p>
+      <div id="wall">
+        <p class="empty">Loading…</p>
+      </div>
+    </section>
+
+    <details class="submission">
+      <summary id="submit-heading">Add your work</summary>
+      <form id="post-form" aria-labelledby="submit-heading">
+        <p class="section-note">Share something you made this semester.</p>
+        <label for="author">First name</label>
+        <input id="author" maxlength="30" required />
+        <label for="kind">What is it?</label>
       <!-- DATABASE: do not change the value="..." parts. The database only
            accepts these five values. You CAN change the visible words. -->
       <select id="kind">
@@ -435,34 +488,16 @@
         <option value="data">Data website</option>
         <option value="other">Other</option>
       </select>
-      <label for="title">Title</label>
-      <input id="title" maxlength="100" required />
-      <label for="body">Text (optional — an excerpt, a description…)</label>
-      <textarea id="body" maxlength="2000"></textarea>
-      <label for="link">Link (optional, must start with https://)</label>
-      <input id="link" type="url" maxlength="500" placeholder="https://…" />
-      <button type="submit">Post to the wall</button>
-      <div id="status" role="status"></div>
-    </form>
-
-    <section class="gallery" aria-labelledby="gallery-heading">
-      <div class="gallery-header">
-        <div>
-          <p class="eyebrow">On the wall</p>
-          <h2 id="gallery-heading">Class projects</h2>
-        </div>
-        <div class="wall-controls">
-          <label for="sort-posts">Sort posts</label>
-          <select id="sort-posts" disabled>
-            <option value="newest" selected>Newest first</option>
-            <option value="most-liked">Most liked</option>
-          </select>
-        </div>
-      </div>
-      <div id="wall">
-        <p class="empty">Loading…</p>
-      </div>
-    </section>
+        <label for="title">Title</label>
+        <input id="title" maxlength="100" required />
+        <label for="body">Text (optional — an excerpt, a description…)</label>
+        <textarea id="body" maxlength="2000"></textarea>
+        <label for="link">Link (optional, must start with https://)</label>
+        <input id="link" type="url" maxlength="500" placeholder="https://…" />
+        <button type="submit">Post to the wall</button>
+        <div id="status" role="status"></div>
+      </form>
+    </details>
   </main>
 
   <script type="module">
@@ -487,10 +522,18 @@
       throw new Error("Supabase not configured");
     }
     const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-    // All posts we know about, keyed by id.
     const posts = new Map();
-    // ---------- Showing posts ----------
-    // Only allow real web links (blocks tricks like "javascript:" links).
+
+    const projectSelect = document.getElementById("project-select");
+    const previousButton = document.getElementById("previous-project");
+    const nextButton = document.getElementById("next-project");
+    const randomButton = document.getElementById("random-project");
+    const pageNumber = document.getElementById("page-number");
+    const readerStatus = document.getElementById("reader-status");
+
+    let pages = [];
+    let openPostId = null;
+
     function safeLink(url) {
       try {
         const u = new URL(url);
@@ -499,21 +542,25 @@
         return null;
       }
     }
+
     function looksLikeImage(url) {
       return /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(url);
     }
-    // Build ONE post card. Notice we use textContent, never innerHTML,
-    // for anything a user typed. (Ask in class: why does that matter?)
+
+    // Display user-entered text with textContent, not innerHTML.
     function renderPost(post) {
       const card = document.createElement("article");
       card.className = "post";
+
       const kind = document.createElement("span");
       kind.className = "kind";
       kind.textContent = post.kind;
       card.append(kind);
+
       const title = document.createElement("h3");
       title.textContent = post.title;
       card.append(title);
+
       const link = post.link ? safeLink(post.link) : null;
       if (link && post.kind === "image" && looksLikeImage(link)) {
         const img = document.createElement("img");
@@ -522,51 +569,149 @@
         img.loading = "lazy";
         card.append(img);
       }
+
       if (post.body) {
         const body = document.createElement("p");
         body.className = "body";
         body.textContent = post.body;
         card.append(body);
       }
+
       if (link) {
         const a = document.createElement("a");
         a.href = link;
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.textContent = "Open ↗";
+        a.textContent = "Open project ↗";
         card.append(a);
       }
+
       const footer = document.createElement("footer");
       const who = document.createElement("span");
-      const when = new Date(post.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+      const when = new Date(post.created_at).toLocaleString([], {
+        dateStyle: "medium",
+        timeStyle: "short"
+      });
       who.textContent = `${post.author} · ${when}`;
+
       const likeBtn = document.createElement("button");
+      likeBtn.type = "button";
       likeBtn.className = "like";
       likeBtn.textContent = `♥ ${post.likes}`;
+      likeBtn.setAttribute("aria-label", `Like this project. ${post.likes} likes`);
       likeBtn.addEventListener("click", () => likePost(post.id, likeBtn));
+
       footer.append(who, likeBtn);
       card.append(footer);
       return card;
     }
-    // Redraw the wall using the selected sort order.
+
+    function showEmpty(message) {
+      const p = document.createElement("p");
+      p.className = "empty";
+      p.textContent = message;
+      wall.replaceChildren(p);
+    }
+
+    function currentIndex() {
+      return pages.findIndex((post) => post.id === openPostId);
+    }
+
+    function setNavigation(index) {
+      previousButton.setAttribute("aria-disabled", String(index <= 0));
+      nextButton.setAttribute("aria-disabled", String(index < 0 || index >= pages.length - 1));
+      randomButton.setAttribute("aria-disabled", String(pages.length < 2));
+    }
+
+    function openPage(index, announce = false) {
+      const post = pages[index];
+      if (!post) return;
+
+      openPostId = post.id;
+      projectSelect.value = String(post.id);
+      pageNumber.textContent = `Page ${index + 1} of ${pages.length}`;
+      setNavigation(index);
+
+      const hadLikeFocus = document.activeElement === wall.querySelector(".like");
+      const card = renderPost(post);
+      wall.replaceChildren(card);
+      if (hadLikeFocus) card.querySelector(".like").focus({ preventScroll: true });
+
+      if (announce) {
+        readerStatus.textContent = `${pageNumber.textContent}: ${post.title}`;
+      }
+    }
+
+    // Rebuild the contents in the selected order without losing the open page.
     function drawWall() {
+      const previousIndex = currentIndex();
       const mostLikedFirst = sortSelect.value === "most-liked";
-      const sorted = [...posts.values()].sort((a, b) => {
+
+      pages = [...posts.values()].sort((a, b) => {
         if (mostLikedFirst) {
           const likeDifference = (b.likes ?? 0) - (a.likes ?? 0);
           if (likeDifference !== 0) return likeDifference;
         }
-        // Newest first, including when two posts have the same like count.
         return new Date(b.created_at) - new Date(a.created_at);
       });
-      wall.replaceChildren();
-      if (sorted.length === 0) {
-        wall.innerHTML = '<p class="empty">No posts yet. Be the first!</p>';
+
+      const options = document.createDocumentFragment();
+      pages.forEach((post, index) => {
+        const option = document.createElement("option");
+        option.value = String(post.id);
+        option.textContent = `${index + 1}. ${post.title} — ${post.author}`;
+        options.append(option);
+      });
+
+      projectSelect.disabled = pages.length === 0;
+      if (pages.length === 0) {
+        const option = document.createElement("option");
+        option.textContent = "No projects yet";
+        options.append(option);
+        projectSelect.replaceChildren(options);
+        openPostId = null;
+        pageNumber.textContent = "No pages yet";
+        setNavigation(-1);
+        showEmpty("The issue is waiting for its first project. Open “Add your work” to contribute!");
         return;
       }
-      for (const post of sorted) wall.append(renderPost(post));
+
+      projectSelect.replaceChildren(options);
+      const index = currentIndex();
+      const fallback = Math.min(Math.max(previousIndex, 0), pages.length - 1);
+      openPage(index >= 0 ? index : fallback);
     }
-    sortSelect.addEventListener("change", drawWall);
+
+    projectSelect.addEventListener("change", () => {
+      const index = pages.findIndex((post) => String(post.id) === projectSelect.value);
+      openPage(index, true);
+    });
+
+    previousButton.addEventListener("click", () => {
+      const index = currentIndex();
+      if (index > 0) openPage(index - 1, true);
+    });
+
+    nextButton.addEventListener("click", () => {
+      const index = currentIndex();
+      if (index >= 0 && index < pages.length - 1) openPage(index + 1, true);
+    });
+
+    randomButton.addEventListener("click", () => {
+      const current = currentIndex();
+      if (pages.length < 2 || current < 0) return;
+      const choice = Math.floor(Math.random() * (pages.length - 1));
+      openPage(choice >= current ? choice + 1 : choice, true);
+    });
+
+    sortSelect.addEventListener("change", () => {
+      openPostId = null;
+      drawWall();
+      if (pages.length) {
+        readerStatus.textContent = `${pageNumber.textContent}: ${pages[0].title}`;
+      }
+    });
+
     // ---------- Talking to the database ----------
     async function loadPosts() {
       const { data, error } = await db
@@ -575,11 +720,11 @@
         .order("created_at", { ascending: false })
         .limit(200);
       if (error) {
-        wall.innerHTML = "";
-        const p = document.createElement("p");
-        p.className = "empty";
-        p.textContent = "Couldn't load posts: " + error.message;
-        wall.append(p);
+        if (posts.size === 0) {
+          projectSelect.options[0].textContent = "Projects unavailable";
+          pageNumber.textContent = "Couldn’t load pages";
+          showEmpty("Couldn't load posts: " + error.message);
+        }
         return;
       }
       posts.clear();
@@ -587,6 +732,7 @@
       sortSelect.disabled = false;
       drawWall();
     }
+
     async function likePost(id, btn) {
       btn.disabled = true;
       // "rpc" calls a function that lives inside the database.
@@ -598,6 +744,7 @@
       const post = posts.get(id);
       if (post) { post.likes = data; drawWall(); }
     }
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();   // stop the browser from reloading the page
       const button = form.querySelector("button");
@@ -618,12 +765,14 @@
         statusEl.textContent = "Didn't work: " + error.message;
         return;
       }
-      statusEl.textContent = "Posted! 🎉";
+      statusEl.textContent = "Posted! Your project is open in the reader. 🎉";
       posts.set(data.id, data);
+      openPostId = data.id;
       drawWall();
       // Keep the name, clear the rest.
       ["title", "body", "link"].forEach((f) => (document.getElementById(f).value = ""));
     });
+
     // ---------- Live updates ----------
     // When ANYONE in class posts or likes, the database tells every open
     // page, so the wall updates without refreshing.
