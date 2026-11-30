@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aiden's Class Showcase Wall</title>
-
   <!-- =====================================================================
        STYLE (CSS) — this controls how everything LOOKS.
        Easiest place to start: change the colors and fonts in :root below.
@@ -19,9 +18,7 @@
       --radius: 14px;         /* roundness of corners */
       --font: system-ui, -apple-system, "Segoe UI", sans-serif;
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       font-family: var(--font);
@@ -29,14 +26,12 @@
       color: var(--ink);
       line-height: 1.5;
     }
-
     header {
       padding: 2rem 1rem 1rem;
       text-align: center;
     }
     header h1 { margin: 0; font-size: 2.2rem; }
     header p  { margin: .25rem 0 0; color: var(--muted); }
-
     main {
       max-width: 1100px;
       margin: 0 auto;
@@ -49,7 +44,6 @@
     @media (max-width: 800px) {
       main { grid-template-columns: 1fr; }
     }
-
     /* ---------- The "new post" form ---------- */
     form {
       background: var(--card);
@@ -70,7 +64,6 @@
       background: #fff;
     }
     textarea { min-height: 110px; resize: vertical; }
-
     button {
       font: inherit;
       cursor: pointer;
@@ -83,11 +76,18 @@
     }
     button:disabled { opacity: .5; cursor: wait; }
     form button { margin-top: 1rem; width: 100%; }
-
     #status { font-size: .85rem; color: var(--muted); min-height: 1.2em; margin-top: .5rem; }
     #status.error { color: #b91c1c; }
-
     /* ---------- The wall of posts ---------- */
+    .wall-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+      margin-bottom: 1rem;
+    }
+    .wall-controls label { margin: 0; }
+    .wall-controls select { width: auto; max-width: 100%; }
     #wall {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -136,7 +136,6 @@
   </style>
 </head>
 <body>
-
   <!-- =====================================================================
        STRUCTURE (HTML) — this is WHAT is on the page.
        ===================================================================== -->
@@ -145,14 +144,11 @@
     <h1>Aiden's Class Showcase Wall</h1>
     <p>Stories, songs, images and data sites made this semester.</p>
   </header>
-
   <main>
     <form id="post-form">
       <h2>Add your work</h2>
-
       <label for="author">First name</label>
       <input id="author" maxlength="30" required />
-
       <label for="kind">What is it?</label>
       <!-- DATABASE: do not change the value="..." parts. The database only
            accepts these five values. You CAN change the visible words. -->
@@ -163,31 +159,33 @@
         <option value="data">Data website</option>
         <option value="other">Other</option>
       </select>
-
       <label for="title">Title</label>
       <input id="title" maxlength="100" required />
-
       <label for="body">Text (optional — an excerpt, a description…)</label>
       <textarea id="body" maxlength="2000"></textarea>
-
       <label for="link">Link (optional, must start with https://)</label>
       <input id="link" type="url" maxlength="500" placeholder="https://…" />
-
       <button type="submit">Post to the wall</button>
       <div id="status"></div>
     </form>
-
-    <section id="wall">
-      <p class="empty">Loading…</p>
-    </section>
+    <div>
+      <div class="wall-controls">
+        <label for="sort-posts">Sort posts</label>
+        <select id="sort-posts" disabled>
+          <option value="newest" selected>Newest first</option>
+          <option value="most-liked">Most liked</option>
+        </select>
+      </div>
+      <section id="wall">
+        <p class="empty">Loading…</p>
+      </section>
+    </div>
   </main>
-
   <!-- =====================================================================
        BEHAVIOR (JavaScript) — this is what the page DOES.
        ===================================================================== -->
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-
     // -----------------------------------------------------------------
     // DATABASE: don't change anything marked DATABASE. The database
     // expects these exact names: table "posts"; columns author, kind,
@@ -199,23 +197,18 @@
     // ------------------------------------------------------------------
     const SUPABASE_URL = "https://bpairtdwmmvhvzicysyg.supabase.co";
     const SUPABASE_KEY = "sb_publishable_Tqgj-0TD68-Q5d5bZHWPzw_PNMooDjR";
-
     const wall = document.getElementById("wall");
     const form = document.getElementById("post-form");
     const statusEl = document.getElementById("status");
-
+    const sortSelect = document.getElementById("sort-posts");
     if (SUPABASE_URL.startsWith("PASTE")) {
       wall.innerHTML = '<p class="empty">Not connected yet: paste the project URL and key into index.html.</p>';
       throw new Error("Supabase not configured");
     }
-
     const db = createClient(SUPABASE_URL, SUPABASE_KEY);
-
     // All posts we know about, keyed by id.
     const posts = new Map();
-
     // ---------- Showing posts ----------
-
     // Only allow real web links (blocks tricks like "javascript:" links).
     function safeLink(url) {
       try {
@@ -225,26 +218,21 @@
         return null;
       }
     }
-
     function looksLikeImage(url) {
       return /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(url);
     }
-
     // Build ONE post card. Notice we use textContent, never innerHTML,
     // for anything a user typed. (Ask in class: why does that matter?)
     function renderPost(post) {
       const card = document.createElement("article");
       card.className = "post";
-
       const kind = document.createElement("span");
       kind.className = "kind";
       kind.textContent = post.kind;
       card.append(kind);
-
       const title = document.createElement("h3");
       title.textContent = post.title;
       card.append(title);
-
       const link = post.link ? safeLink(post.link) : null;
       if (link && post.kind === "image" && looksLikeImage(link)) {
         const img = document.createElement("img");
@@ -253,14 +241,12 @@
         img.loading = "lazy";
         card.append(img);
       }
-
       if (post.body) {
         const body = document.createElement("p");
         body.className = "body";
         body.textContent = post.body;
         card.append(body);
       }
-
       if (link) {
         const a = document.createElement("a");
         a.href = link;
@@ -269,28 +255,29 @@
         a.textContent = "Open ↗";
         card.append(a);
       }
-
       const footer = document.createElement("footer");
       const who = document.createElement("span");
       const when = new Date(post.created_at).toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
       who.textContent = `${post.author} · ${when}`;
-
       const likeBtn = document.createElement("button");
       likeBtn.className = "like";
       likeBtn.textContent = `♥ ${post.likes}`;
       likeBtn.addEventListener("click", () => likePost(post.id, likeBtn));
-
       footer.append(who, likeBtn);
       card.append(footer);
       return card;
     }
-
-    // Redraw the whole wall, newest first.
-    // TRY: sort by likes instead, or filter by kind.
+    // Redraw the wall using the selected sort order.
     function drawWall() {
-      const sorted = [...posts.values()].sort(
-        (a, b) => new Date(b.created_at) - new Date(a.created_at)
-      );
+      const mostLikedFirst = sortSelect.value === "most-liked";
+      const sorted = [...posts.values()].sort((a, b) => {
+        if (mostLikedFirst) {
+          const likeDifference = (b.likes ?? 0) - (a.likes ?? 0);
+          if (likeDifference !== 0) return likeDifference;
+        }
+        // Newest first, including when two posts have the same like count.
+        return new Date(b.created_at) - new Date(a.created_at);
+      });
       wall.replaceChildren();
       if (sorted.length === 0) {
         wall.innerHTML = '<p class="empty">No posts yet. Be the first!</p>';
@@ -298,16 +285,14 @@
       }
       for (const post of sorted) wall.append(renderPost(post));
     }
-
+    sortSelect.addEventListener("change", drawWall);
     // ---------- Talking to the database ----------
-
     async function loadPosts() {
       const { data, error } = await db
         .from("posts")
         .select("*")
         .order("created_at", { ascending: false })
         .limit(200);
-
       if (error) {
         wall.innerHTML = "";
         const p = document.createElement("p");
@@ -318,9 +303,9 @@
       }
       posts.clear();
       for (const post of data) posts.set(post.id, post);
+      sortSelect.disabled = false;
       drawWall();
     }
-
     async function likePost(id, btn) {
       btn.disabled = true;
       // "rpc" calls a function that lives inside the database.
@@ -332,14 +317,12 @@
       const post = posts.get(id);
       if (post) { post.likes = data; drawWall(); }
     }
-
     form.addEventListener("submit", async (event) => {
       event.preventDefault();   // stop the browser from reloading the page
       const button = form.querySelector("button");
       button.disabled = true;
       statusEl.className = "";
       statusEl.textContent = "Posting…";
-
       const newPost = {
         author: document.getElementById("author").value.trim(),
         kind:   document.getElementById("kind").value,
@@ -347,10 +330,8 @@
         body:   document.getElementById("body").value.trim() || null,
         link:   document.getElementById("link").value.trim() || null,
       };
-
       const { data, error } = await db.from("posts").insert(newPost).select().single();
       button.disabled = false;
-
       if (error) {
         statusEl.className = "error";
         statusEl.textContent = "Didn't work: " + error.message;
@@ -362,7 +343,6 @@
       // Keep the name, clear the rest.
       ["title", "body", "link"].forEach((f) => (document.getElementById(f).value = ""));
     });
-
     // ---------- Live updates ----------
     // When ANYONE in class posts or likes, the database tells every open
     // page, so the wall updates without refreshing.
@@ -373,7 +353,6 @@
         drawWall();
       })
       .subscribe();
-
     loadPosts();
   </script>
 </body>
