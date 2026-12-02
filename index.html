@@ -4,47 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Aiden's Class Showcase Wall</title>
-
   <script>
     (() => {
       const storageKey = "showcase-wall-theme";
       const root = document.documentElement;
       const deviceTheme = window.matchMedia("(prefers-color-scheme: dark)");
       let preference = "system";
-
       try {
         const saved = localStorage.getItem(storageKey);
         if (saved === "light" || saved === "dark") preference = saved;
       } catch {
         // Theme changes still work for this visit.
       }
-
       function applyTheme() {
         root.setAttribute("data-theme", preference === "system"
           ? (deviceTheme.matches ? "dark" : "light")
           : preference);
       }
-
       applyTheme();
-
       function followDevice() {
         if (preference === "system") applyTheme();
       }
-
       if (typeof deviceTheme.addEventListener === "function") {
         deviceTheme.addEventListener("change", followDevice);
       } else if (typeof deviceTheme.addListener === "function") {
         deviceTheme.addListener(followDevice);
       }
-
       document.addEventListener("DOMContentLoaded", () => {
         const themeSelect = document.getElementById("theme-select");
         themeSelect.value = preference;
-
         themeSelect.addEventListener("change", () => {
           preference = themeSelect.value;
           applyTheme();
-
           try {
             if (preference === "system") localStorage.removeItem(storageKey);
             else localStorage.setItem(storageKey, preference);
@@ -55,7 +46,6 @@
       });
     })();
   </script>
-
   <style>
     :root {
       color-scheme: light;
@@ -80,7 +70,6 @@
       --sans: system-ui, -apple-system, "Segoe UI", sans-serif;
       --serif: Georgia, "Times New Roman", serif;
     }
-
     :root[data-theme="dark"] {
       color-scheme: dark;
       --paper: #111821;
@@ -99,27 +88,22 @@
       --select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%23edf2f8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
       --shadow: 0 6px 20px rgba(0, 0, 0, .24);
     }
-
     * { box-sizing: border-box; }
-
     body {
       margin: 0;
       background: var(--paper);
       color: var(--ink);
       font: 1rem/1.55 var(--sans);
     }
-
     :focus-visible {
       outline: 3px solid var(--focus);
       outline-offset: 3px;
     }
-
     .masthead {
       background: var(--navy);
       color: #fff;
       border-bottom: 6px solid var(--gold);
     }
-
     .masthead-inner {
       max-width: 1180px;
       margin-inline: auto;
@@ -130,7 +114,6 @@
       justify-content: space-between;
       gap: 1.25rem;
     }
-
     .eyebrow {
       margin: 0 0 .45rem;
       color: var(--accent-text);
@@ -139,21 +122,26 @@
       letter-spacing: .14em;
       text-transform: uppercase;
     }
-
     .masthead .eyebrow { color: var(--gold); }
-
     .masthead h1 {
       margin: 0;
       font: 700 clamp(2rem, 5vw, 3.9rem)/1.05 var(--serif);
     }
-
     .intro {
       margin: .65rem 0 0;
       color: #e0e8f2;
     }
-
+    .course-credit {
+      margin: .5rem 0 0;
+      color: #c7d3e2;
+      font-size: .8125rem;
+    }
+    .course-credit a {
+      color: inherit;
+      text-underline-offset: .15em;
+    }
+    .course-credit a:hover { color: var(--gold); }
     .masthead :focus-visible { outline-color: var(--gold); }
-
     main {
       max-width: 1180px;
       margin-inline: auto;
@@ -163,19 +151,16 @@
       gap: clamp(1rem, 3vw, 2rem);
       align-items: start;
     }
-
     h2 {
       margin: 0;
       color: var(--heading);
       font: 700 clamp(1.55rem, 3vw, 2.25rem)/1.15 var(--serif);
     }
-
     .section-note {
       margin: .4rem 0 0;
       color: var(--muted);
       font-size: .9rem;
     }
-
     label {
       display: block;
       margin: .9rem 0 .25rem;
@@ -183,12 +168,10 @@
       font-size: .875rem;
       font-weight: 700;
     }
-
     .theme-controls label {
       margin-top: 0;
       color: #e0e8f2;
     }
-
     input, select, textarea {
       width: 100%;
       min-width: 0;
@@ -199,7 +182,6 @@
       color: var(--ink);
       font: inherit;
     }
-
     select {
       -webkit-appearance: none;
       appearance: none;
@@ -209,7 +191,6 @@
       background-position: right .8rem center;
       background-size: 1rem 1rem;
     }
-
     @media (forced-colors: active) {
       select {
         -webkit-appearance: auto;
@@ -218,12 +199,10 @@
         background-image: none;
       }
     }
-
     textarea {
       min-height: 110px;
       resize: vertical;
     }
-
     button {
       padding: .55rem .85rem;
       border: 1px solid transparent;
@@ -234,27 +213,22 @@
       font-weight: 700;
       cursor: pointer;
     }
-
     button:not(:disabled):not([aria-disabled="true"]):hover {
       background: var(--teal-dark);
       color: #fff;
     }
-
     button:disabled, button[aria-disabled="true"], select:disabled {
       opacity: .55;
       cursor: default;
     }
-
     /* The magazine reader */
     .reader { min-width: 0; }
-
     .reader-controls {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(9rem, auto);
       gap: .75rem;
       margin-bottom: 1rem;
     }
-
     .reader-toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -262,20 +236,17 @@
       gap: .5rem;
       margin: 1rem 0;
     }
-
     .reader-toolbar button, .like {
       border-color: var(--field-line);
       background: var(--surface);
       color: var(--accent-text);
     }
-
     .reader-toolbar .surprise {
       margin-inline-start: auto;
       border-color: #a9791d;
       background: var(--gold);
       color: #2d230e;
     }
-
     .page-number {
       margin: 0;
       padding: .35rem .15rem;
@@ -283,9 +254,7 @@
       font-size: .85rem;
       font-variant-numeric: tabular-nums;
     }
-
     #wall { min-width: 0; }
-
     .post {
       min-width: 0;
       display: grid;
@@ -299,7 +268,6 @@
       box-shadow: var(--shadow);
       overflow-wrap: anywhere;
     }
-
     .post .kind {
       padding: .2rem .65rem;
       border-radius: 999px;
@@ -310,13 +278,11 @@
       letter-spacing: .09em;
       text-transform: uppercase;
     }
-
     .post h3 {
       margin: 0;
       color: var(--heading);
       font: 700 clamp(1.8rem, 4vw, 3.45rem)/1.06 var(--serif);
     }
-
     .post .body {
       width: 100%;
       max-width: 62ch;
@@ -324,7 +290,6 @@
       font: 1.1rem/1.65 var(--serif);
       white-space: pre-wrap;
     }
-
     .post img {
       display: block;
       width: 100%;
@@ -333,13 +298,11 @@
       border-radius: 7px;
       background: var(--paper);
     }
-
     .post a {
       color: var(--accent-text);
       font-weight: 700;
       text-underline-offset: .18em;
     }
-
     .post footer {
       width: 100%;
       display: flex;
@@ -352,9 +315,7 @@
       color: var(--muted);
       font-size: .85rem;
     }
-
     .like { border-radius: 999px; }
-
     .empty {
       margin: 0;
       padding: 1.5rem;
@@ -364,7 +325,6 @@
       text-align: center;
       overflow-wrap: anywhere;
     }
-
     /* The submission desk opens when someone wants to contribute. */
     .submission {
       min-width: 0;
@@ -375,18 +335,15 @@
       background: var(--surface);
       box-shadow: var(--shadow);
     }
-
     .submission summary {
       color: var(--heading);
       font: 700 1.4rem/1.25 var(--serif);
       cursor: pointer;
     }
-
     form button {
       width: 100%;
       margin-top: 1rem;
     }
-
     #status {
       min-height: 1.35em;
       margin-top: .5rem;
@@ -394,9 +351,7 @@
       font-size: .875rem;
       overflow-wrap: anywhere;
     }
-
     #status.error { color: var(--error); }
-
     .visually-hidden {
       position: absolute;
       width: 1px;
@@ -407,11 +362,9 @@
       clip-path: inset(50%);
       white-space: nowrap;
     }
-
     @media (max-width: 740px) {
       main { grid-template-columns: minmax(0, 1fr); }
     }
-
     @media (max-width: 420px) {
       .reader-controls { grid-template-columns: minmax(0, 1fr); }
       .reader-toolbar .surprise { margin-inline-start: 0; }
@@ -425,6 +378,10 @@
         <p class="eyebrow">The Class Gallery</p>
         <h1>Aiden's Class Showcase Wall</h1>
         <p class="intro">Stories, songs, images and data sites made this semester.</p>
+        <p class="course-credit">
+          This web page was created in partial fulfillment of the Constellation course
+          <a href="https://courses.cs.duke.edu/current/compsci174cn/">Compsci 174CN</a>.
+        </p>
       </div>
       <div class="theme-controls">
         <label for="theme-select">Theme</label>
@@ -436,13 +393,11 @@
       </div>
     </div>
   </header>
-
   <main>
     <section class="reader" aria-labelledby="gallery-heading">
       <p class="eyebrow">The showcase issue</p>
       <h2 id="gallery-heading">Read the magazine</h2>
       <p class="section-note">Flip through the issue or jump straight to a project.</p>
-
       <div class="reader-controls">
         <div>
           <label for="project-select">Table of contents</label>
@@ -458,20 +413,17 @@
           </select>
         </div>
       </div>
-
       <nav class="reader-toolbar" aria-label="Magazine pages">
         <button type="button" id="previous-project" aria-disabled="true">← Previous</button>
         <button type="button" id="next-project" aria-disabled="true">Next →</button>
         <p class="page-number" id="page-number">Loading…</p>
         <button type="button" class="surprise" id="random-project" aria-disabled="true">✦ Surprise me</button>
       </nav>
-
       <p id="reader-status" class="visually-hidden" role="status"></p>
       <div id="wall">
         <p class="empty">Loading…</p>
       </div>
     </section>
-
     <details class="submission">
       <summary id="submit-heading">Add your work</summary>
       <form id="post-form" aria-labelledby="submit-heading">
@@ -499,7 +451,6 @@
       </form>
     </details>
   </main>
-
   <script type="module">
     import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
     // -----------------------------------------------------------------
@@ -523,17 +474,14 @@
     }
     const db = createClient(SUPABASE_URL, SUPABASE_KEY);
     const posts = new Map();
-
     const projectSelect = document.getElementById("project-select");
     const previousButton = document.getElementById("previous-project");
     const nextButton = document.getElementById("next-project");
     const randomButton = document.getElementById("random-project");
     const pageNumber = document.getElementById("page-number");
     const readerStatus = document.getElementById("reader-status");
-
     let pages = [];
     let openPostId = null;
-
     function safeLink(url) {
       try {
         const u = new URL(url);
@@ -542,25 +490,20 @@
         return null;
       }
     }
-
     function looksLikeImage(url) {
       return /\.(png|jpe?g|gif|webp|svg)(\?.*)?$/i.test(url);
     }
-
     // Display user-entered text with textContent, not innerHTML.
     function renderPost(post) {
       const card = document.createElement("article");
       card.className = "post";
-
       const kind = document.createElement("span");
       kind.className = "kind";
       kind.textContent = post.kind;
       card.append(kind);
-
       const title = document.createElement("h3");
       title.textContent = post.title;
       card.append(title);
-
       const link = post.link ? safeLink(post.link) : null;
       if (link && post.kind === "image" && looksLikeImage(link)) {
         const img = document.createElement("img");
@@ -569,14 +512,12 @@
         img.loading = "lazy";
         card.append(img);
       }
-
       if (post.body) {
         const body = document.createElement("p");
         body.className = "body";
         body.textContent = post.body;
         card.append(body);
       }
-
       if (link) {
         const a = document.createElement("a");
         a.href = link;
@@ -585,7 +526,6 @@
         a.textContent = "Open project ↗";
         card.append(a);
       }
-
       const footer = document.createElement("footer");
       const who = document.createElement("span");
       const when = new Date(post.created_at).toLocaleString([], {
@@ -593,60 +533,49 @@
         timeStyle: "short"
       });
       who.textContent = `${post.author} · ${when}`;
-
       const likeBtn = document.createElement("button");
       likeBtn.type = "button";
       likeBtn.className = "like";
       likeBtn.textContent = `♥ ${post.likes}`;
       likeBtn.setAttribute("aria-label", `Like this project. ${post.likes} likes`);
       likeBtn.addEventListener("click", () => likePost(post.id, likeBtn));
-
       footer.append(who, likeBtn);
       card.append(footer);
       return card;
     }
-
     function showEmpty(message) {
       const p = document.createElement("p");
       p.className = "empty";
       p.textContent = message;
       wall.replaceChildren(p);
     }
-
     function currentIndex() {
       return pages.findIndex((post) => post.id === openPostId);
     }
-
     function setNavigation(index) {
       previousButton.setAttribute("aria-disabled", String(index <= 0));
       nextButton.setAttribute("aria-disabled", String(index < 0 || index >= pages.length - 1));
       randomButton.setAttribute("aria-disabled", String(pages.length < 2));
     }
-
     function openPage(index, announce = false) {
       const post = pages[index];
       if (!post) return;
-
       openPostId = post.id;
       projectSelect.value = String(post.id);
       pageNumber.textContent = `Page ${index + 1} of ${pages.length}`;
       setNavigation(index);
-
       const hadLikeFocus = document.activeElement === wall.querySelector(".like");
       const card = renderPost(post);
       wall.replaceChildren(card);
       if (hadLikeFocus) card.querySelector(".like").focus({ preventScroll: true });
-
       if (announce) {
         readerStatus.textContent = `${pageNumber.textContent}: ${post.title}`;
       }
     }
-
     // Rebuild the contents in the selected order without losing the open page.
     function drawWall() {
       const previousIndex = currentIndex();
       const mostLikedFirst = sortSelect.value === "most-liked";
-
       pages = [...posts.values()].sort((a, b) => {
         if (mostLikedFirst) {
           const likeDifference = (b.likes ?? 0) - (a.likes ?? 0);
@@ -654,7 +583,6 @@
         }
         return new Date(b.created_at) - new Date(a.created_at);
       });
-
       const options = document.createDocumentFragment();
       pages.forEach((post, index) => {
         const option = document.createElement("option");
@@ -662,7 +590,6 @@
         option.textContent = `${index + 1}. ${post.title} — ${post.author}`;
         options.append(option);
       });
-
       projectSelect.disabled = pages.length === 0;
       if (pages.length === 0) {
         const option = document.createElement("option");
@@ -675,35 +602,29 @@
         showEmpty("The issue is waiting for its first project. Open “Add your work” to contribute!");
         return;
       }
-
       projectSelect.replaceChildren(options);
       const index = currentIndex();
       const fallback = Math.min(Math.max(previousIndex, 0), pages.length - 1);
       openPage(index >= 0 ? index : fallback);
     }
-
     projectSelect.addEventListener("change", () => {
       const index = pages.findIndex((post) => String(post.id) === projectSelect.value);
       openPage(index, true);
     });
-
     previousButton.addEventListener("click", () => {
       const index = currentIndex();
       if (index > 0) openPage(index - 1, true);
     });
-
     nextButton.addEventListener("click", () => {
       const index = currentIndex();
       if (index >= 0 && index < pages.length - 1) openPage(index + 1, true);
     });
-
     randomButton.addEventListener("click", () => {
       const current = currentIndex();
       if (pages.length < 2 || current < 0) return;
       const choice = Math.floor(Math.random() * (pages.length - 1));
       openPage(choice >= current ? choice + 1 : choice, true);
     });
-
     sortSelect.addEventListener("change", () => {
       openPostId = null;
       drawWall();
@@ -711,7 +632,6 @@
         readerStatus.textContent = `${pageNumber.textContent}: ${pages[0].title}`;
       }
     });
-
     // ---------- Talking to the database ----------
     async function loadPosts() {
       const { data, error } = await db
@@ -732,7 +652,6 @@
       sortSelect.disabled = false;
       drawWall();
     }
-
     async function likePost(id, btn) {
       btn.disabled = true;
       // "rpc" calls a function that lives inside the database.
@@ -744,7 +663,6 @@
       const post = posts.get(id);
       if (post) { post.likes = data; drawWall(); }
     }
-
     form.addEventListener("submit", async (event) => {
       event.preventDefault();   // stop the browser from reloading the page
       const button = form.querySelector("button");
@@ -772,7 +690,6 @@
       // Keep the name, clear the rest.
       ["title", "body", "link"].forEach((f) => (document.getElementById(f).value = ""));
     });
-
     // ---------- Live updates ----------
     // When ANYONE in class posts or likes, the database tells every open
     // page, so the wall updates without refreshing.
